@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#143e34">
+<meta name="theme-color" content="#31594e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<title>합격까지 · 한능검 D-day</title>
+<title>합격까지 · 채용·시험 일정</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="projects.css">
 </head>
 <body>
 <main>
 <header>
-<a href="./" class="brand">합격까지<span>한국사능력검정시험</span>
+<a href="./" class="brand">합격까지<span>채용 · 시험 일정</span>
 </a>
 <button id="help">설치 안내 ↗</button>
 </header>
 <section class="intro">
-<p class="eyebrow">나의 공공기관 합격 프로젝트</p>
-<h1>한 걸음씩,<br>합격에 가까이.</h1>
-<p>오늘의 준비가 내일의 자신감이 되도록.</p>
+<p class="eyebrow">공공기관 합격 프로젝트</p>
+<h1>다가오는 일정</h1>
+<p>채용, 시험, 자격증 일정을 한곳에서 확인하세요.</p>
 </section>
 <section id="hero" class="hero" aria-label="대표 일정 카운트다운">
 </section>
@@ -40,7 +40,7 @@
 </section>
 <section class="recruitment">
 <div class="sectionhead">
-<div><p class="eyebrow">RECRUITMENT PROJECTS</p><h2>채용 프로젝트 <span id="projectCount"></span></h2></div>
+<div><p class="eyebrow">채용 관리</p><h2>채용 프로젝트 <span id="projectCount"></span></h2></div>
 <div class="project-buttons"><button id="pdfUpload" class="primary">채용공고 PDF 등록</button><button id="addProject">직접 등록</button><input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden></div>
 </div>
 <p class="muted">공고 일정은 검토 후 등록되며, 합격 결과에 따라 다음 단계가 활성화됩니다.</p>
@@ -63,7 +63,7 @@
 <h3>저장과 오프라인</h3>
 <p>일정은 이 기기의 브라우저에만 저장됩니다. 기기 간 동기화되지 않으며, 사이트 데이터 삭제 시 사라집니다. Safari와 홈 화면 앱의 저장 공간이 다를 수 있으니 설치 후 일정을 확인하세요. ‘백업 저장’으로 따로 보관할 수 있습니다.</p>
 <p>최초 온라인 실행과 오프라인 준비 완료 후에는 캐시된 화면을 사용할 수 있습니다. 아이폰이 저장 공간을 회수하거나 로그인 갱신을 요구하면 인터넷 연결이 필요할 수 있습니다. 홈 화면 아이콘에 실시간 D-day 숫자나 위젯은 표시되지 않습니다.</p>
-<p>기본 일정은 요청하신 날짜입니다. 공식 공고를 확인한 결과가 아니므로 변경 여부는 <a href="https://www.historyexam.go.kr/" target="_blank" rel="noopener">한능검 공식 사이트</a>에서 확인해 주세요.</p>
+<p>채용 및 자격증 시험의 세부 일정과 변경 사항은 해당 기관 공식 공고를 확인하세요. 월 단위 예정 일정은 정확한 날짜가 확정될 때까지 D-Day로 계산하지 않습니다.</p>
 </div>
 </details>
 <footer>
@@ -82,7 +82,7 @@
 <h2 id="formtitle">일정 추가</h2>
 <button type="button" id="close" aria-label="닫기">✕</button>
 </div>
-<label>일정 이름<input id="title" required maxlength="80" placeholder="예: 한능검 시험">
+<label>일정 이름<input id="title" required maxlength="80" placeholder="예: 공공기관 필기시험">
 </label>
 <label>유형<select id="kind">
 <option value="exam">시험</option>
@@ -122,7 +122,7 @@
 <button type="submit" class="primary save">일정 저장</button>
 </form></dialog>
 <dialog id="pdfReview"><form id="pdfReviewForm">
-<div class="sectionhead"><div><p class="eyebrow">PDF TEXT REVIEW</p><h2>추출 일정 검토</h2></div><button type="button" data-close="pdfReview" aria-label="닫기">✕</button></div>
+<div class="sectionhead"><div><p class="eyebrow">공고 검토</p><h2>추출 일정 검토</h2></div><button type="button" data-close="pdfReview" aria-label="닫기">✕</button></div>
 <p id="pdfStatus" class="muted"></p>
 <label>기관명<input id="pdfInstitution" required maxlength="80"></label>
 <label>채용명<input id="pdfTitle" required maxlength="120"></label>
