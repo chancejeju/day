@@ -73,7 +73,7 @@ function ruleSatisfied(project, rule) {
 function recalculateProject(project) {
   const failed = Object.values(project.results).includes('fail');
   project.schedules.forEach(schedule => {
-    schedule.active = !failed && ruleSatisfied(project, schedule.activationRule);
+    schedule.active = !failed && project.results.interview !== 'pass' && ruleSatisfied(project, schedule.activationRule);
   });
   if (project.results.written === 'fail' || project.results.document === 'fail' || project.results.interview === 'fail') {
     project.status = 'ended'; project.currentStage = '전형 종료';
@@ -138,9 +138,11 @@ function normalizeProjectPriority() {
 
 function moveProjectPriority(projectId, direction) {
   normalizeProjectPriority();
-  const from = recruitmentState.projectPriority.indexOf(projectId);
-  const to = from + direction;
-  if (from < 0 || to < 0 || to >= recruitmentState.projectPriority.length) return false;
+  const active = recruitmentState.projectPriority.filter(id => recruitmentState.projects.some(p => p.id === id && p.status === 'active'));
+  const index = active.indexOf(projectId);
+  const neighbor = active[index + direction];
+  if (index < 0 || !neighbor) return false;
+  const from = recruitmentState.projectPriority.indexOf(projectId), to = recruitmentState.projectPriority.indexOf(neighbor);
   [recruitmentState.projectPriority[from], recruitmentState.projectPriority[to]] = [recruitmentState.projectPriority[to], recruitmentState.projectPriority[from]];
   return true;
 }
@@ -150,7 +152,7 @@ function scheduleBy(project, predicate) {
 }
 
 function selectProjectSchedule(project, now = Date.now()) {
-  if (!project || project.status === 'ended') return null;
+  if (!project || project.status === 'ended' || project.status === 'passed') return null;
   const today = Math.floor((now + 32400000) / 86400000);
   const futureOrToday = schedule => schedule?.active && schedule.startDate && scheduleEffectiveDay(schedule) >= today;
   const writtenExam = scheduleBy(project, item => item.type === 'exam') || scheduleBy(project, item => /필기.*(시험|전형)/.test(item.name) && !/(공고|발표|결과)/.test(item.name));
@@ -181,13 +183,15 @@ function selectProjectSchedule(project, now = Date.now()) {
 
 function selectProjectFocus(now = Date.now()) {
   normalizeProjectPriority();
+  let pending = null;
   for (const id of recruitmentState.projectPriority) {
     const project = recruitmentState.projects.find(item => item.id === id);
     if (!project || project.status === 'ended') continue;
     const selected = selectProjectSchedule(project, now);
-    if (selected) return { project, ...selected };
+    if (selected && !selected.resultInputNeeded) return { project, ...selected };
+    if (selected && !pending) pending = { project, ...selected };
   }
-  return null;
+  return pending;
 }
 
 function resultSelect(project, stage, label) {
@@ -199,6 +203,10 @@ function setProjectResult(projectId, stage, result) {
   const project = recruitmentState.projects.find(item => item.id === projectId);
   if (!project || !RESULT_VALUES.includes(result) || !['written','document','interview'].includes(stage)) return false;
   project.results[stage] = result;
+  if (result !== 'pass') {
+    if (stage === 'written') { project.results.document = 'unknown'; project.results.interview = 'unknown'; }
+    if (stage === 'document') project.results.interview = 'unknown';
+  }
   recalculateProject(project);
   return true;
 }
@@ -222,22 +230,27 @@ function renderProjects() {
   } else {
     focusBox.hidden = true; focusBox.innerHTML = '';
   }
-  $('priorityManager').innerHTML = recruitmentState.projectPriority.map((id,index) => {
+  const activeIds = recruitmentState.projectPriority.filter(id => recruitmentState.projects.some(p => p.id === id && p.status === 'active'));
+  $('priorityManager').innerHTML = activeIds.map((id,index) => {
     const project = recruitmentState.projects.find(item => item.id === id); if (!project) return '';
-    return `<div class="priority-item"><span class="priority-rank">${index+1}순위</span><div class="priority-name"><strong>${esc2(project.institution)}</strong><small>${esc2(project.title)}</small></div><div class="priority-actions"><button class="move-up" data-action="priority-up" data-id="${esc2(id)}" ${index===0?'disabled':''}>위로</button><button class="move-down" data-action="priority-down" data-id="${esc2(id)}" ${index===recruitmentState.projectPriority.length-1?'disabled':''}>아래로</button></div></div>`;
+    return `<div class="priority-item"><span class="priority-rank">${index+1}순위</span><div class="priority-name"><strong>${esc2(project.institution)}</strong><small>${esc2(project.title)}</small></div><div class="priority-actions"><button class="move-up" data-action="priority-up" data-id="${esc2(id)}" ${index===0?'disabled':''}>위로</button><button class="move-down" data-action="priority-down" data-id="${esc2(id)}" ${index===activeIds.length-1?'disabled':''}>아래로</button></div></div>`;
   }).join('') || '<p class="priority-empty">등록된 채용 프로젝트가 없습니다.</p>';
-  $('projects').innerHTML = recruitmentState.projectPriority.map((id,index) => recruitmentState.projects.find(item=>item.id===id)).filter(Boolean).map((project,index) => `<article class="project-card" data-project-card="${esc2(project.id)}">
-    <div class="project-card-head"><div><span class="project-stage">${esc2(project.currentStage)}</span><span class="project-rank">${index+1}순위</span><h3>${esc2(project.institution)}</h3><p>${esc2(project.title)}</p></div><div class="project-card-actions"><button data-action="edit-project" data-id="${esc2(project.id)}">수정</button><button data-action="delete-project" data-id="${esc2(project.id)}">삭제</button></div></div>
+  const cards = (list) => list.map((project,index) => `<article class="project-card" data-project-card="${esc2(project.id)}">
+    <div class="project-card-head"><div><span class="project-stage">${esc2(project.currentStage)}</span><span class="project-rank">${project.status==='active'?`${index+1}순위`:'보관됨'}</span><h3>${esc2(project.institution)}</h3><p>${esc2(project.title)}</p></div><div class="project-card-actions"><button data-action="edit-project" data-id="${esc2(project.id)}">수정</button><button data-action="delete-project" data-id="${esc2(project.id)}">삭제</button></div></div>
     <p class="project-notice">${esc2(project.notice || '예정 일정은 변경될 수 있습니다.')}</p>
     <div class="results">${resultSelect(project,'written','필기')}${resultSelect(project,'document','서류')}${resultSelect(project,'interview','면접')}</div>
-    <div class="project-schedules">${project.schedules.map(item => `<div class="project-schedule ${item.active?'is-active':'is-waiting'}"><div><span class="schedule-state">${item.active?'활성':'조건부 대기'} · ${esc2(item.priority)}</span><strong>${esc2(item.name)}</strong><small>${esc2(scheduleDateText(item))}${item.needsReview?' · 확인 필요':''}</small></div><span class="schedule-dday">${item.active?esc2(scheduleDday(item)):'대기'}</span><div class="schedule-actions"><button data-action="edit-schedule" data-project="${esc2(project.id)}" data-id="${esc2(item.id)}">수정</button><button data-action="delete-schedule" data-project="${esc2(project.id)}" data-id="${esc2(item.id)}">삭제</button></div></div>`).join('') || '<p class="muted">등록된 일정이 없습니다.</p>'}</div>
+    <div class="project-schedules">${project.schedules.map(item => `<div class="project-schedule ${item.active?'is-active':'is-waiting'}"><div><span class="schedule-state">${item.active?'활성':project.status==='active'?'조건부 대기':'종료'} · ${esc2(item.priority)}</span><strong>${esc2(item.name)}</strong><small>${esc2(scheduleDateText(item))}${item.needsReview?' · 확인 필요':''}</small></div><span class="schedule-dday">${item.active?esc2(scheduleDday(item)):project.status==='active'?'대기':'종료'}</span><div class="schedule-actions"><button data-action="edit-schedule" data-project="${esc2(project.id)}" data-id="${esc2(item.id)}">수정</button><button data-action="delete-schedule" data-project="${esc2(project.id)}" data-id="${esc2(item.id)}">삭제</button></div></div>`).join('') || '<p class="muted">등록된 일정이 없습니다.</p>'}</div>
     <button data-action="add-schedule" data-project="${esc2(project.id)}">＋ 프로젝트 일정 추가</button>
-  </article>`).join('') || '<div class="empty-project"><p>등록된 채용 프로젝트가 없습니다.</p><small>채용공고 PDF를 검토하거나 직접 프로젝트를 추가하세요.</small></div>';
+  </article>`).join('');
+  const ordered = recruitmentState.projectPriority.map(id=>recruitmentState.projects.find(p=>p.id===id)).filter(Boolean);
+  const active = ordered.filter(p=>p.status==='active'), history = ordered.filter(p=>p.status!=='active');
+  const wasOpen = $('projects').querySelector('#projectHistory')?.open;
+  $('projects').innerHTML = (cards(active) || '<div class="empty-project"><p>진행 중인 채용이 없습니다.</p><small>다음 공고를 등록해 주세요.</small></div>') + (history.length ? `<details id="projectHistory" ${wasOpen?'open':''}><summary>종료된 지원 이력 (${history.length})</summary>${cards(history)}</details>` : '');
 }
 
 function renderRecruitmentHero() {
   const focus = selectProjectFocus();
-  if (!focus) return;
+  if (!focus) { renderGeneralApp(); return; }
   const value = scheduleDday(focus.schedule, Date.now(), focus.resultInputNeeded);
   $('hero').innerHTML = `<p class="eyebrow">채용 1순위 · ${esc2(focus.project.currentStage)}</p><h2>${esc2(value)}</h2><strong>${esc2(focus.project.institution)} · ${esc2(focus.schedule.name)}</strong><p>${esc2(scheduleDateText(focus.schedule))}</p>`;
 }
@@ -317,7 +330,10 @@ $('scheduleForm').onsubmit = event => {
 
 $('projects').onchange = event => {
   const select = event.target.closest('select[data-result]'); if (!select) return;
-  if (setProjectResult(select.dataset.project, select.dataset.result, select.value)) persistProjectsState();
+  if (setProjectResult(select.dataset.project, select.dataset.result, select.value)) {
+    persistProjectsState();
+    $('status').textContent = select.value === 'fail' ? '불합격 반영 · 남은 일정 종료 · 지원 이력 보관' : '전형 결과 반영 · 대표 일정 재계산';
+  }
 };
 
 $('projects').onclick = event => {
