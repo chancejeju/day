@@ -36,4 +36,22 @@ function calendar(e){const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rec
 $('events').onclick=e=>{const b=e.target.closest('button[data-action]');if(!b)return;const item=events.find(x=>x.id===b.dataset.id);if(!item)return;if(b.dataset.action==='edit')openEditor(item);if(b.dataset.action==='calendar')calendar(item);if(b.dataset.action==='delete'&&confirm('“'+item.title+'” 일정을 삭제할까요?')){events=events.filter(x=>x.id!==item.id);save();}};
 $('backup').onclick=()=>download(JSON.stringify(events,null,2),'application/json','합격까지-일정백업.json');$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>1000000)throw Error();const data=JSON.parse(await f.text());if(!Array.isArray(data)||data.length>500||!data.every(valid)||new Set(data.map(x=>x.id)).size!==data.length||data.filter(x=>x.featured).length>1)throw Error();if(confirm('현재 일정을 백업 파일의 '+data.length+'개 일정으로 바꿀까요?')){events=data;save();}}catch{alert('올바른 일정 백업 파일이 아닙니다.');}e.target.value='';};
 render();loadPublishedDefaults();setInterval(()=>{if(!$('editor').open)render();},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
-if('serviceWorker' in navigator&&location.protocol!=='file:'){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('offline').textContent='오프라인 화면 준비 완료').catch(()=>$('offline').textContent='오프라인 준비 실패 · 온라인에서 사용해 주세요');}else $('offline').textContent='설치·오프라인 기능은 HTTPS 주소에서 사용할 수 있습니다.';
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  let registration;
+  let controlled=Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(controlled){
+      const status=$('offline');
+      status.textContent='새 버전 준비 완료 · ';
+      const refresh=document.createElement('button');
+      refresh.type='button';refresh.textContent='새 버전 적용';
+      refresh.onclick=()=>{if(document.querySelector('dialog[open]')){alert('작성 중인 내용을 먼저 저장하거나 닫아 주세요.');return;}location.reload();};
+      status.append(refresh);
+    }
+    controlled=true;
+  });
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+    registration=reg;return navigator.serviceWorker.ready;
+  }).then(()=>{if(!$('offline').querySelector('button'))$('offline').textContent='오프라인 화면 준비 완료';}).catch(()=>$('offline').textContent='오프라인 준비 실패 · 온라인에서 사용해 주세요');
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&registration)registration.update().catch(()=>{});});
+}else $('offline').textContent='설치·오프라인 기능은 HTTPS 주소에서 사용할 수 있습니다.';
