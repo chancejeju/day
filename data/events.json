@@ -1,7 +1,7 @@
 {
   "version": 1,
   "timezone": "Asia/Seoul",
-  "updatedAt": "2026-10-29T00:00:00+09:00",
+  "updatedAt": "2026-12-11T13:00:00+09:00",
   "events": [
     {
       "id": "exam",
@@ -33,21 +33,197 @@
       "createdAt": "2026-10-29T00:00:00+09:00",
       "status": "active",
       "currentStage": "필기전형",
-      "results": {"written":"unknown","document":"unknown","interview":"unknown"},
+      "results": {
+        "written": "unknown",
+        "document": "unknown",
+        "interview": "unknown"
+      },
       "schedules": [
-        {"id":"jeju-apply-start","name":"원서접수 시작","startDate":"2026-11-02","endDate":"2026-11-02","endTime":"","type":"application","activationRule":"always","priority":"next","active":true,"needsReview":false,"datePrecision":"exact","evidence":"원서접수: 2026.11.02~11.10 18:00"},
-        {"id":"jeju-apply-end","name":"원서접수 마감","startDate":"2026-11-10","endDate":"2026-11-10","endTime":"18:00","type":"application","activationRule":"always","priority":"deadline","active":true,"needsReview":false,"datePrecision":"exact","evidence":"원서접수: 2026.11.02~11.10 18:00"},
-        {"id":"jeju-written-notice","name":"필기전형 공고","startDate":"2026-11-13","endDate":"2026-11-13","endTime":"","type":"notice","activationRule":"always","priority":"next","active":true,"needsReview":false,"datePrecision":"exact","evidence":"필기전형 공고: 2026.11.13"},
-        {"id":"jeju-written-exam","name":"필기시험","startDate":"2026-11-22","endDate":"2026-11-22","endTime":"","type":"exam","activationRule":"always","priority":"target","active":true,"needsReview":false,"datePrecision":"exact","evidence":"필기시험: 2026.11.22"},
-        {"id":"jeju-written-result","name":"필기 합격자 발표","startDate":"2026-11-24","endDate":"2026-11-24","endTime":"","type":"notice","activationRule":"always","priority":"next","active":true,"needsReview":false,"datePrecision":"exact","evidence":"필기 합격자 발표: 2026.11.24"},
-        {"id":"jeju-documents","name":"필기 합격자 서류제출","startDate":"2026-11-25","endDate":"2026-11-27","endTime":"18:00","type":"documents","activationRule":"written_pass","priority":"deadline","active":false,"needsReview":false,"datePrecision":"exact","evidence":"필기 합격자 서류제출: 2026.11.25~11.27 18:00"},
-        {"id":"jeju-personality","name":"온라인 인성검사 및 서류전형","startDate":"2026-11-30","endDate":"2026-12-03","endTime":"","type":"personality","activationRule":"written_pass","priority":"next","active":false,"needsReview":false,"datePrecision":"exact","evidence":"온라인 인성검사 및 서류전형: 2026.11.30~12.03"},
-        {"id":"jeju-document-result","name":"서류전형 결과 발표","startDate":"2026-12-04","endDate":"2026-12-04","endTime":"","type":"notice","activationRule":"written_pass","priority":"next","active":false,"needsReview":false,"datePrecision":"exact","evidence":"서류전형 결과 발표: 2026.12.04"},
-        {"id":"jeju-interview","name":"면접전형","startDate":"2026-12-16","endDate":"2026-12-18","endTime":"","type":"interview","activationRule":"document_pass","priority":"target","active":false,"needsReview":true,"datePrecision":"range-day","evidence":"면접전형: 2026.12.16~12.18 중 1일"},
-        {"id":"jeju-final","name":"최종 합격자 발표","startDate":"2026-12-21","endDate":"2026-12-21","endTime":"","type":"final","activationRule":"document_pass","priority":"next","active":false,"needsReview":false,"datePrecision":"exact","evidence":"최종 합격자 발표: 2026.12.21"}
+        {
+          "id": "jeju-apply-start",
+          "name": "원서접수 시작",
+          "startDate": "2026-11-02",
+          "endDate": "2026-11-02",
+          "endTime": "",
+          "type": "application",
+          "activationRule": "always",
+          "priority": "next",
+          "active": true,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "원서접수: 2026.11.02~11.10 18:00"
+        },
+        {
+          "id": "jeju-apply-end",
+          "name": "원서접수 마감",
+          "startDate": "2026-11-10",
+          "endDate": "2026-11-10",
+          "endTime": "18:00",
+          "type": "application",
+          "activationRule": "always",
+          "priority": "deadline",
+          "active": true,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "원서접수: 2026.11.02~11.10 18:00"
+        },
+        {
+          "id": "jeju-written-notice",
+          "name": "필기전형 공고",
+          "startDate": "2026-11-13",
+          "endDate": "2026-11-13",
+          "endTime": "",
+          "type": "notice",
+          "activationRule": "always",
+          "priority": "next",
+          "active": true,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "필기전형 공고: 2026.11.13"
+        },
+        {
+          "id": "jeju-written-exam",
+          "name": "필기시험",
+          "startDate": "2026-11-22",
+          "endDate": "2026-11-22",
+          "endTime": "",
+          "type": "exam",
+          "activationRule": "always",
+          "priority": "target",
+          "active": true,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "필기시험: 2026.11.22"
+        },
+        {
+          "id": "jeju-written-result",
+          "name": "필기 합격자 발표",
+          "startDate": "2026-11-24",
+          "endDate": "2026-11-24",
+          "endTime": "",
+          "type": "notice",
+          "activationRule": "always",
+          "priority": "next",
+          "active": true,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "필기 합격자 발표: 2026.11.24"
+        },
+        {
+          "id": "jeju-documents",
+          "name": "필기 합격자 서류제출",
+          "startDate": "2026-11-25",
+          "endDate": "2026-11-27",
+          "endTime": "18:00",
+          "type": "documents",
+          "activationRule": "written_pass",
+          "priority": "deadline",
+          "active": false,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "필기 합격자 서류제출: 2026.11.25~11.27 18:00"
+        },
+        {
+          "id": "jeju-personality",
+          "name": "온라인 인성검사 및 서류전형",
+          "startDate": "2026-11-30",
+          "endDate": "2026-12-03",
+          "endTime": "",
+          "type": "personality",
+          "activationRule": "written_pass",
+          "priority": "next",
+          "active": false,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "온라인 인성검사 및 서류전형: 2026.11.30~12.03"
+        },
+        {
+          "id": "jeju-document-result",
+          "name": "서류전형 결과 발표",
+          "startDate": "2026-12-04",
+          "endDate": "2026-12-04",
+          "endTime": "",
+          "type": "notice",
+          "activationRule": "written_pass",
+          "priority": "next",
+          "active": false,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "서류전형 결과 발표: 2026.12.04"
+        },
+        {
+          "id": "jeju-interview",
+          "name": "면접전형",
+          "startDate": "2026-12-16",
+          "endDate": "2026-12-18",
+          "endTime": "",
+          "type": "interview",
+          "activationRule": "document_pass",
+          "priority": "target",
+          "active": false,
+          "needsReview": true,
+          "datePrecision": "range-day",
+          "evidence": "면접전형: 2026.12.16~12.18 중 1일"
+        },
+        {
+          "id": "jeju-final",
+          "name": "최종 합격자 발표",
+          "startDate": "2026-12-21",
+          "endDate": "2026-12-21",
+          "endTime": "",
+          "type": "final",
+          "activationRule": "document_pass",
+          "priority": "next",
+          "active": false,
+          "needsReview": false,
+          "datePrecision": "exact",
+          "evidence": "최종 합격자 발표: 2026.12.21"
+        }
       ]
     }
   ],
-  "projectPriority": ["project-jeju-credit-2026-3"],
-  "widgetPreference": {"mode":"auto","currentProjectId":"project-jeju-credit-2026-3","currentEventId":"jeju-written-exam","resultInputNeeded":false}
+  "projectPriority": [
+    "project-jeju-credit-2026-3"
+  ],
+  "widgetPreference": {
+    "mode": "auto",
+    "currentProjectId": "project-jeju-credit-2026-3",
+    "currentEventId": "jeju-written-exam",
+    "resultInputNeeded": false
+  },
+  "plannedRounds": [
+    {
+      "id": "jeju-integrated-2027-1",
+      "title": "2027년 제1회 제주 공공기관 통합채용",
+      "applicationMonth": "2027-03",
+      "examMonth": "2027-04",
+      "interviewMonth": "2027-05",
+      "resultMonth": "2027-06",
+      "status": "planned",
+      "source": "2027년도 제주특별자치도 공공기관 직원 통합채용 주요 변경 사항 안내",
+      "sourceUrl": "https://www.damoa.jeju.kr/community/notice/notice.htm?act=download&no=1&page=1&seq=13189"
+    },
+    {
+      "id": "jeju-integrated-2027-2",
+      "title": "2027년 제2회 제주 공공기관 통합채용",
+      "applicationMonth": "2027-06",
+      "examMonth": "2027-07",
+      "interviewMonth": "2027-08",
+      "resultMonth": "2027-09",
+      "status": "planned",
+      "source": "2027년도 제주특별자치도 공공기관 직원 통합채용 주요 변경 사항 안내",
+      "sourceUrl": "https://www.damoa.jeju.kr/community/notice/notice.htm?act=download&no=1&page=1&seq=13189"
+    },
+    {
+      "id": "jeju-integrated-2027-3",
+      "title": "2027년 제3회 제주 공공기관 통합채용",
+      "applicationMonth": "2027-09",
+      "examMonth": "2027-10",
+      "interviewMonth": "2027-11",
+      "resultMonth": "2027-12",
+      "status": "planned",
+      "source": "2027년도 제주특별자치도 공공기관 직원 통합채용 주요 변경 사항 안내",
+      "sourceUrl": "https://www.damoa.jeju.kr/community/notice/notice.htm?act=download&no=1&page=1&seq=13189"
+    }
+  ]
 }
