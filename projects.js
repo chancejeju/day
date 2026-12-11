@@ -361,7 +361,7 @@ document.querySelectorAll('[data-close]').forEach(button => button.onclick = () 
 function publicPayload() {
   const focus = selectProjectFocus();
   recruitmentState.widgetPreference = {mode:'auto',currentProjectId:focus?.project.id||null,currentEventId:focus?.schedule.id||null,resultInputNeeded:Boolean(focus?.resultInputNeeded)};
-  return { version:2, timezone:'Asia/Seoul', updatedAt:new Date().toISOString(), events:structuredClone(events), projects:structuredClone(recruitmentState.projects), projectPriority:structuredClone(normalizeProjectPriority()), widgetPreference:structuredClone(recruitmentState.widgetPreference) };
+  return { version:2, timezone:'Asia/Seoul', updatedAt:new Date().toISOString(), events:structuredClone(events), projects:structuredClone(recruitmentState.projects), projectPriority:structuredClone(normalizeProjectPriority()), widgetPreference:structuredClone(recruitmentState.widgetPreference), plannedRounds:structuredClone(recruitmentState.plannedRounds || []) };
 }
 
 $('exportWidgetData').onclick = () => download(JSON.stringify(publicPayload(), null, 2), 'application/json', 'events.json');
@@ -382,10 +382,25 @@ $('file').onchange = async event => {
   event.target.value = '';
 };
 
+function renderPublishedPlan() {
+  let panel = $('publishedPlan');
+  if (!panel) {
+    panel = document.createElement('section'); panel.id = 'publishedPlan'; panel.className = 'project-card';
+    $('projects').before(panel);
+  }
+  const rounds = recruitmentState.plannedRounds || [];
+  panel.hidden = !rounds.length;
+  const month = value => /^\d{4}-\d{2}$/.test(value || '') ? value.replace('-', '년 ')+'월' : '미정';
+  panel.innerHTML = '<h3>공식 통합채용 예정 일정</h3><p class="muted">월 단위 사전 안내 · 정확한 날짜 및 기관별 채용 여부는 미확정</p>' + rounds.map(round => `<div class="project-schedule"><div><strong>${esc2(round.title)}</strong><small>접수 ${esc2(month(round.applicationMonth))} · 필기 ${esc2(month(round.examMonth))}</small><small>면접 등 ${esc2(month(round.interviewMonth))} · 발표 ${esc2(month(round.resultMonth))}</small></div></div>`).join('');
+}
 async function seedPublishedProjects() {
-  if (recruitmentState.publishedSeeded) return;
   try {
-    const response = await fetch('./data/events.json', {cache:'no-store'}); const payload = await response.json();
+    const response = await fetch('./data/events.json', {cache:'no-store'}); if (!response.ok) throw new Error('HTTP '+response.status); const payload = await response.json();
+    if (Array.isArray(payload.plannedRounds)) {
+      recruitmentState.plannedRounds = payload.plannedRounds.filter(round => round && typeof round.title === 'string' && typeof round.id === 'string');
+    }
+    renderPublishedPlan();
+    if (recruitmentState.publishedSeeded) { persistProjectsState(); return; }
     if (Array.isArray(payload.projects)) payload.projects.filter(validProject).forEach(project => {
       if (!recruitmentState.projects.some(item => item.fingerprint === project.fingerprint)) { recruitmentState.projects.push(project); recruitmentState.projectPriority.push(project.id); }
     });
@@ -393,13 +408,14 @@ async function seedPublishedProjects() {
       const publishedOrder = payload.projectPriority.filter(id => recruitmentState.projects.some(project => project.id === id));
       recruitmentState.projectPriority = [...publishedOrder, ...recruitmentState.projectPriority.filter(id => !publishedOrder.includes(id))];
     }
-  } catch (_) {}
-  recruitmentState.publishedSeeded = true; persistProjectsState();
+    recruitmentState.publishedSeeded = true; persistProjectsState();
+  } catch (_) { renderPublishedPlan(); }
 }
 
 const renderGeneralApp = render;
 render = function () { renderGeneralApp(); renderRecruitmentHero(); };
 renderProjects();
 renderRecruitmentHero();
+renderPublishedPlan();
 seedPublishedProjects();
 window.recruitmentApp = { getState:() => structuredClone(recruitmentState), recalculateProject, selectProjectFocus, selectProjectSchedule, scheduleDday, publicPayload, moveProjectPriority, setProjectResult, persistProjectsState };
